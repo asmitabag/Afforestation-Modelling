@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# env files
+.env
+.env.*
+
+# if you ever use node in this repo
+node_modules/
+dist/
+build/
+.next/
+out/

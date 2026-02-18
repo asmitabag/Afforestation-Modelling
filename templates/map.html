@@ -1,0 +1,508 @@
+{% extends "base.html" %} 
+{% block content %}
+<style>
+  /* Compact spacing */
+  .dashboard { 
+    gap: 16px;
+    padding: 16px;
+  }
+  .panel, .card {
+    padding: 18px;
+  }
+  .panel h2 {
+    margin-bottom: 12px;
+    font-size: 1.3em;
+  }
+  .form { gap: 10px; }
+  .form label {
+    gap: 6px;
+    font-size: 0.85em;
+  }
+  .form input {
+    padding: 10px 14px;
+    font-size: 0.95em;
+  }
+  .btn {
+    padding: 10px 18px;
+    font-size: 0.9em;
+  }
+  .btn.mini {
+    padding: 7px 14px;
+    font-size: 0.8em;
+  }
+  
+  /* Compact results table */
+  .results-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 8px;
+    font-size: 0.85em;
+  }
+  .results-table thead tr {
+    background: linear-gradient(135deg, var(--accent), var(--info));
+  }
+  .results-table th {
+    padding: 8px 10px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 0.75em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: white;
+  }
+  .results-table th:first-child { border-radius: 10px 0 0 0; }
+  .results-table th:last-child { border-radius: 0 10px 0 0; }
+  .results-table tbody tr {
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--border);
+    transition: all 0.2s ease;
+  }
+  .results-table tbody tr:hover {
+    background: rgba(82, 199, 125, 0.1);
+    transform: translateX(3px);
+  }
+  .results-table td {
+    padding: 10px;
+  }
+  
+  /* Compact info cards */
+  .info-card {
+    margin-bottom: 10px;
+    padding: 12px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+  }
+  .info-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px var(--shadow);
+    border-color: var(--accent);
+  }
+  .info-card-header {
+    font-size: 0.95em;
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 8px;
+    margin: 3px 0;
+    background: rgba(255,255,255,0.02);
+    border-radius: 6px;
+    font-size: 0.85em;
+  }
+  .detail-row:hover {
+    background: rgba(255,255,255,0.05);
+  }
+  .detail-row .label {
+    color: var(--muted);
+    font-size: 0.9em;
+  }
+  .detail-row .value {
+    font-weight: 700;
+  }
+  
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 16px;
+    font-size: 0.75em;
+    font-weight: 700;
+  }
+  .badge.rank-1 {
+    background: linear-gradient(135deg, #f39c12, #f1c40f);
+    color: white;
+    box-shadow: 0 2px 8px rgba(243, 156, 18, 0.3);
+  }
+  .badge.rank-2 {
+    background: linear-gradient(135deg, #95a5a6, #bdc3c7);
+    color: white;
+    box-shadow: 0 2px 8px rgba(149, 165, 166, 0.3);
+  }
+  .badge.rank-3 {
+    background: linear-gradient(135deg, #d35400, #e67e22);
+    color: white;
+    box-shadow: 0 2px 8px rgba(211, 84, 0, 0.3);
+  }
+  
+  .stat-highlight {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.9em;
+  }
+  .stat-highlight.climate {
+    background: rgba(52, 152, 219, 0.15);
+    color: var(--info);
+  }
+  .stat-highlight.score {
+    background: rgba(39, 174, 96, 0.15);
+    color: var(--success);
+  }
+  
+  .section-title {
+    font-size: 0.9em;
+    font-weight: 700;
+    margin: 10px 0 6px;
+    color: var(--text);
+    opacity: 0.9;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  
+  .panel-sec {
+    margin-top: 12px;
+    padding: 12px;
+  }
+  .panel-sec h3 {
+    font-size: 1em;
+    margin-bottom: 8px;
+  }
+  .panel-sec p.muted {
+    font-size: 0.8em;
+    margin: 4px 0 8px;
+  }
+  
+  /* Stars rating */
+  .stars {
+    font-size: 1.1em;
+    letter-spacing: 2px;
+  }
+  
+  /* Icon styles */
+  .icon {
+    font-size: 1.1em;
+  }
+</style>
+<section class="dashboard">
+  <aside class="panel">
+    <h2>📍 Location Analysis</h2>
+    <form method="POST" class="form" id="mapForm">
+      <label>
+        <span class="icon">🌐</span> Latitude
+        <input
+          type="number"
+          step="0.000001"
+          name="lat"
+          value="{{ lat }}"
+          placeholder="e.g., 28.6139"
+          required
+        />
+      </label>
+
+      <label>
+        <span class="icon">🌐</span> Longitude
+        <input
+          type="number"
+          step="0.000001"
+          name="lon"
+          value="{{ lon }}"
+          placeholder="e.g., 77.2090"
+          required
+        />
+      </label>
+
+      <label>
+        <span class="icon">📅</span> Years
+        <input
+          type="number"
+          min="1"
+          max="100"
+          name="years"
+          value="{{ years }}"
+          placeholder="30"
+          required
+        />
+      </label>
+
+      <label>
+        <span class="icon">🌳</span> Trees to plant
+        <input
+          type="number"
+          min="1"
+          step="1"
+          name="trees"
+          value="{{ trees }}"
+          placeholder="1000"
+          required
+        />
+      </label>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;">
+        <button type="button" class="btn mini" id="useGeo">
+          📍 My Location
+        </button>
+        <button type="submit" class="btn">🔍 Analyze</button>
+      </div>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <a href="{{ url_for('app_page') }}" class="btn mini">← Dashboard</a>
+        <a href="{{ url_for('rankings') }}" class="btn mini">🏆 Top 5</a>
+      </div>
+
+      <p class="muted" style="margin-top: 6px; font-size: 0.75em;">
+        💡 Click anywhere on the map to analyze that location
+      </p>
+    </form>
+
+    {% if error %}
+    <div class="error">{{ error }}</div>
+    {% endif %} {% if recommendations %}
+    <div class="panel-sec">
+      <h3>🌳 Top Recommendations</h3>
+      <p class="muted">
+        Based on climate suitability & CO₂ sequestration:
+      </p>
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th style="width: 60px;">Rank</th>
+            <th>Species</th>
+            <th style="text-align: right; width: 80px;">Climate</th>
+            <th style="text-align: right; width: 80px;">Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rec in recommendations %}
+          <tr>
+            <td style="text-align: center;">
+              {% if loop.index == 1 %}
+              <span class="badge rank-1">🥇 1</span>
+              {% elif loop.index == 2 %}
+              <span class="badge rank-2">🥈 2</span>
+              {% elif loop.index == 3 %}
+              <span class="badge rank-3">🥉 3</span>
+              {% else %}
+              <b>#{{ loop.index }}</b>
+              {% endif %}
+            </td>
+            <td>
+              <div style="line-height: 1.4;">
+                <b style="font-size: 1em;">{{ rec.common_name }}</b><br />
+                <small style="color: var(--muted); opacity: 0.7; font-size: 0.8em;">{{ rec.species_scientific }}</small><br />
+                <small style="color: var(--muted); opacity: 0.6; font-size: 0.75em;">📍 {{ rec.native_region }}</small>
+              </div>
+            </td>
+            <td style="text-align: right;">
+              <span class="stat-highlight climate">{{ rec.climate_suitability }}%</span>
+            </td>
+            <td style="text-align: right;">
+              <span class="stat-highlight score">{{ rec.combined_score }}%</span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="muted" style="margin-top: 6px; font-size: 0.75em; line-height: 1.3;">
+        💡 Score = 50% CO₂ + 50% climate • Climate % = Similarity to native
+      </p>
+
+      <!-- Top Pick Analysis -->
+      {% if recommendations and recommendations|length > 0 %}
+      <div class="info-card" style="margin-top: 12px; border-left: 3px solid var(--success);">
+        <div class="section-title" style="color: var(--success);">
+          ⭐ Top Pick: {{ recommendations[0].common_name }}
+        </div>
+
+        <!-- Pollution Ratings -->
+        <div style="margin: 8px 0;">
+          <div class="section-title" style="font-size: 0.85em;">💨 Pollution Absorption</div>
+          {% set poll = recommendations[0].pollution_profile %}
+          <div class="detail-row">
+            <span class="label">PM2.5</span>
+            <span class="stars">{% for i in range(poll['PM2.5']) %}⭐{% endfor %}{% for i in range(5 - poll['PM2.5']) %}☆{% endfor %}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">PM10</span>
+            <span class="stars">{% for i in range(poll['PM10']) %}⭐{% endfor %}{% for i in range(5 - poll['PM10']) %}☆{% endfor %}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">NO₂</span>
+            <span class="stars">{% for i in range(poll['NO2']) %}⭐{% endfor %}{% for i in range(5 - poll['NO2']) %}☆{% endfor %}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">SO₂</span>
+            <span class="stars">{% for i in range(poll['SO2']) %}⭐{% endfor %}{% for i in range(5 - poll['SO2']) %}☆{% endfor %}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">O₃</span>
+            <span class="stars">{% for i in range(poll['O3']) %}⭐{% endfor %}{% for i in range(5 - poll['O3']) %}☆{% endfor %}</span>
+          </div>
+          <p style="margin: 6px 0 0; padding: 8px; background: rgba(52, 152, 219, 0.08); border-left: 2px solid var(--info); border-radius: 6px; font-size: 0.75em; color: var(--muted); font-style: italic;">
+            {{ poll['notes'] }}
+          </p>
+        </div>
+
+        <!-- Cost Breakdown -->
+        <div style="margin: 12px 0 8px;">
+          <div class="section-title" style="font-size: 0.85em;">💰 Project Cost ({{ trees }} trees × {{ years }} years)</div>
+          {% set cost = recommendations[0].cost_data %}
+          <div class="detail-row">
+            <span class="label">Saplings</span>
+            <span class="value">₹{{ "{:,.0f}".format(cost.sapling_cost) }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Maintenance</span>
+            <span class="value">₹{{ "{:,.0f}".format(cost.maintenance_cost) }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Water</span>
+            <span class="value">₹{{ "{:,.0f}".format(cost.water_cost) }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Labor</span>
+            <span class="value">₹{{ "{:,.0f}".format(cost.labor_cost) }}</span>
+          </div>
+          <div class="detail-row" style="background: rgba(231, 76, 60, 0.08); border-top: 2px solid var(--danger); font-weight: 700;">
+            <span class="label" style="color: var(--danger);">Total Investment</span>
+            <span class="value" style="color: var(--danger); font-size: 1.1em;">₹{{ "{:,.0f}".format(cost.total_cost) }}</span>
+          </div>
+          <p style="margin: 4px 0 0; font-size: 0.75em; color: var(--muted); text-align: right;">
+            ₹{{ "{:,.0f}".format(cost.cost_per_tree) }} per tree
+          </p>
+        </div>
+
+        <!-- Carbon Revenue -->
+        <div style="margin: 12px 0 8px;">
+          <div class="section-title" style="font-size: 0.85em;">💵 Carbon Credits</div>
+          {% set carbon = recommendations[0].carbon_revenue %}
+          <div class="detail-row">
+            <span class="label">CO₂ Sequestered</span>
+            <span class="value" style="color: var(--success);">{{ recommendations[0].co2_potential_tons }} tons</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">@ ${{ carbon.price_per_ton_usd }}/ton</span>
+            <span class="value" style="color: var(--success); font-size: 1.1em;">₹{{ "{:,.0f}".format(carbon.revenue_inr) }}</span>
+          </div>
+          <p style="margin: 4px 0 0; font-size: 0.75em; color: var(--muted); text-align: right;">
+            Range: ₹{{ "{:,.0f}".format(carbon.price_range_inr_low) }} - ₹{{ "{:,.0f}".format(carbon.price_range_inr_high) }}
+          </p>
+        </div>
+
+        <!-- ROI -->
+        <div style="margin: 12px 0 0;">
+          <div class="section-title" style="font-size: 0.85em;">📈 Return on Investment</div>
+          {% set roi = recommendations[0].roi %}
+          <div class="detail-row" style="background: {% if roi.profitable %}rgba(39, 174, 96, 0.08){% else %}rgba(231, 76, 60, 0.08){% endif %};">
+            <span class="label">Net Profit</span>
+            <span class="value" style="color: {% if roi.net_profit > 0 %}var(--success){% else %}var(--danger){% endif %}; font-size: 1.1em;">
+              {% if roi.net_profit > 0 %}+{% endif %}₹{{ "{:,.0f}".format(roi.net_profit) }}
+            </span>
+          </div>
+          <div class="detail-row">
+            <span class="label">ROI</span>
+            <span class="value" style="font-size: 1.05em;">{{ roi.roi_percentage }}%</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Payback Period</span>
+            <span class="value">{{ roi.payback_years }} years</span>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </aside>
+
+  <main class="main">
+    <div class="card">
+      <h2>🗺️ Interactive Map</h2>
+      <p class="muted" style="margin-bottom: 12px;">Click anywhere on the map to analyze that location's climate suitability</p>
+      <div class="mapwrap">
+        <iframe
+          id="mapFrame"
+          srcdoc="{{ map_html|e }}"
+          style="width: 100%; height: 560px; border: 0; border-radius: 16px;"
+        ></iframe>
+      </div>
+    </div>
+  </main>
+</section>
+
+<script>
+        (function () {
+          const form = document.getElementById('mapForm');
+          const latInput = form.querySelector('input[name="lat"]');
+          const lonInput = form.querySelector('input[name="lon"]');
+
+          function updateInputs(lat, lng) {
+            latInput.value = Number(lat).toFixed(6);
+            lonInput.value = Number(lng).toFixed(6);
+          }
+
+          const iframe = document.querySelector('.mapwrap iframe');
+          if (!iframe) return;
+
+          iframe.addEventListener('load', () => {
+            const iwin = iframe.contentWindow;
+            const idoc = iframe.contentDocument || iwin.document;
+            if (!iwin || !idoc) return;
+
+            const map = iwin.{{ map_name }};
+            const L = iwin.L;
+
+            const initLat = parseFloat(latInput.value);
+            const initLon = parseFloat(lonInput.value);
+            let userMarker = L.marker([initLat, initLon], { draggable: true }).addTo(map);
+
+            userMarker.on('dragend', (ev) => {
+              const p = ev.target.getLatLng();
+              updateInputs(p.lat, p.lng);
+            });
+
+            map.on('click', (e) => {
+              if (userMarker) { map.removeLayer(userMarker); }
+              userMarker = L.marker(e.latlng, { draggable: true }).addTo(map);
+              updateInputs(e.latlng.lat, e.latlng.lng);
+
+              userMarker.on('dragend', (ev) => {
+                const p = ev.target.getLatLng();
+                updateInputs(p.lat, p.lng);
+              });
+            });
+
+            const geoBtn = document.getElementById('useGeo');
+            if (geoBtn) {
+              geoBtn.addEventListener('click', () => {
+                if (!navigator.geolocation) {
+                  alert('Geolocation not supported by this browser');
+                  return;
+                }
+                navigator.geolocation.getCurrentPosition(pos => {
+                  const { latitude, longitude } = pos.coords;
+                  updateInputs(latitude, longitude);
+
+                  if (userMarker) { map.removeLayer(userMarker); }
+                  userMarker = L.marker([latitude, longitude], { draggable: true }).addTo(map);
+
+                  userMarker.on('dragend', (ev) => {
+                    const p = ev.target.getLatLng();
+                    updateInputs(p.lat, p.lng);
+                  });
+
+                  map.setView([latitude, longitude], 12);
+                }, err => {
+                  alert('Could not get location: ' + err.message);
+                });
+              });
+            }
+          });
+        })();
+      </script>
+    </div>
+  </section>
+</section>
+{% endblock %}
