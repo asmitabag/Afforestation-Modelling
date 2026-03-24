@@ -1,8 +1,9 @@
 # src/data_loader.py
 import pandas as pd
+from typing import Optional
 from .config import pick_csv
 
-def load_growth_curves(path: str | None = None) -> pd.DataFrame:
+def load_growth_curves(path: Optional[str] = None) -> pd.DataFrame:
     fp = path or pick_csv("growth_curves_filled")
     df = pd.read_csv(fp)
     # Ensure expected columns exist
@@ -12,7 +13,7 @@ def load_growth_curves(path: str | None = None) -> pd.DataFrame:
         raise ValueError(f"Growth curves missing columns: {missing} in {fp}")
     return df
 
-def load_species_master(path: str | None = None) -> pd.DataFrame:
+def load_species_master(path: Optional[str] = None) -> pd.DataFrame:
     fp = path or pick_csv("species_master_filled")
     df = pd.read_csv(fp)
 
@@ -47,6 +48,6 @@ def load_species_master(path: str | None = None) -> pd.DataFrame:
 
     return df
 
-def load_sim_results(path: str | None = None) -> pd.DataFrame:
+def load_sim_results(path: Optional[str] = None) -> pd.DataFrame:
     fp = path or pick_csv("sim_results")
     return pd.read_csv(fp)

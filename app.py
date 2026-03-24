@@ -252,6 +252,20 @@ def climate_multiplier_from_mat_map(mat_c, map_mm):
     }
     return mult, dbg
 
+
+def _parse_int(value, default, minimum=None, maximum=None):
+    """Safely parse integer request params with optional bounds."""
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        parsed = default
+
+    if minimum is not None:
+        parsed = max(minimum, parsed)
+    if maximum is not None:
+        parsed = min(maximum, parsed)
+    return parsed
+
 # ---------- Landing page ----------
 @app.route("/")
 def landing():
@@ -260,8 +274,8 @@ def landing():
 # ---------- Dashboard (moved to /app) ----------
 @app.route("/app", methods=["GET", "POST"])
 def app_page():
-    years = int(request.form.get("years", 20))
-    trees = int(request.form.get("trees", 100))
+    years = _parse_int(request.form.get("years", 20), 20, minimum=1, maximum=100)
+    trees = _parse_int(request.form.get("trees", 100), 100, minimum=1)
 
     sel_species = request.form.getlist("species")
     if not sel_species:
@@ -388,10 +402,18 @@ def export_pdf():
 @app.route("/map", methods=["GET", "POST"])
 def map_view():
     # Defaults; the form values carry the last chosen point
-    lat = float(request.form.get("lat", 28.6139))  # Default to Delhi (most polluted)
-    lon = float(request.form.get("lon", 77.2090))
-    years = int(request.form.get("years", 20))
-    trees = int(request.form.get("trees", 1000))
+    try:
+        lat = float(request.form.get("lat", 28.6139))
+    except (TypeError, ValueError):
+        lat = 28.6139
+
+    try:
+        lon = float(request.form.get("lon", 77.2090))
+    except (TypeError, ValueError):
+        lon = 77.2090
+
+    years = _parse_int(request.form.get("years", 20), 20, minimum=1, maximum=100)
+    trees = _parse_int(request.form.get("trees", 1000), 1000, minimum=1)
     species = request.form.get("species", SPECIES_LIST[0] if SPECIES_LIST else "")
 
     df, err = (None, None)
@@ -468,8 +490,8 @@ def health():
 # ---------- Top CO2 Sequestrators (Global Rankings) ----------
 @app.route("/rankings", methods=["GET"])
 def rankings():
-    years = int(request.args.get("years", 20))
-    trees = int(request.args.get("trees", 1000))
+    years = _parse_int(request.args.get("years", 20), 20, minimum=1, maximum=100)
+    trees = _parse_int(request.args.get("trees", 1000), 1000, minimum=1)
     
     try:
         top_species = get_top_co2_sequestrators(DF_GROWTH, DF_SPECIES, years, trees, top_n=5)

@@ -1,47 +1,11 @@
-{% extends "base.html" %} {% block content %}
-<style>
-  .dashboard {
-    gap: 16px;
-    padding: 16px;
-  }
-  .panel,
-  .card {
-    padding: 18px;
-  }
-  .panel h2 {
-    margin-bottom: 12px;
-    font-size: 1.3em;
-  }
-  .form {
-    gap: 10px;
-  }
-  .form label {
-    gap: 6px;
-    font-size: 0.85em;
-  }
-  .form input,
-  .form select {
-    padding: 10px 14px;
-    font-size: 0.95em;
-  }
-  .btn {
-    padding: 10px 18px;
-    font-size: 0.9em;
-  }
-  .btn.mini {
-    padding: 7px 14px;
-    font-size: 0.8em;
-  }
-  .icon {
-    font-size: 1.1em;
-  }
-</style>
+{% extends "base.html" %}
+{% block content %}
 <section class="dashboard">
   <aside class="panel">
-    <h2>📊 Inputs</h2>
+    <h2>Dashboard Inputs</h2>
     <form method="POST" class="form">
       <label>
-        <span class="icon">🌳</span> Species (multi-select)
+        Species (multi-select)
         <select name="species" multiple size="8" required>
           {% for s in species_list %}
           <option
@@ -63,7 +27,7 @@
       </label>
 
       <label>
-        <span class="icon">📅</span> Years
+        Simulation Years
         <input
           type="number"
           min="1"
@@ -76,7 +40,7 @@
       </label>
 
       <label>
-        <span class="icon">🌲</span> Trees planted (per species)
+        Trees Planted (per species)
         <input
           type="number"
           min="1"
@@ -88,9 +52,11 @@
         />
       </label>
 
-      <button type="submit" class="btn">🚀 Calculate Impact</button>
-      <a href="{{ url_for('map_page') }}" class="btn mini">🗺️ Map Analysis</a>
-      <a href="{{ url_for('rankings') }}" class="btn mini">🏆 Top 5 Species</a>
+      <button type="submit" class="btn">Calculate Impact</button>
+      <div class="button-row">
+        <a href="{{ url_for('map_view') }}" class="btn mini">Smart Map</a>
+        <a href="{{ url_for('rankings') }}" class="btn mini">Top Species</a>
+      </div>
     </form>
 
     <div class="panel-sec">
@@ -104,9 +70,7 @@
 
     <div class="panel-sec">
       <h3>Map View</h3>
-      <a class="btn mini" href="{{ url_for('map_view') }}"
-        >🗺️ Climate-Smart Map</a
-      >
+      <a class="btn mini" href="{{ url_for('map_view') }}">Climate-Smart Map</a>
       <p class="muted">
         Get species recommendations based on location and climate.
       </p>
@@ -114,7 +78,7 @@
 
     <div class="panel-sec">
       <h3>Top Species</h3>
-      <a class="btn mini" href="{{ url_for('rankings') }}">🏆 View Rankings</a>
+      <a class="btn mini" href="{{ url_for('rankings') }}">View Rankings</a>
       <p class="muted">See the top 5 CO₂ sequestrators globally.</p>
     </div>
   </aside>

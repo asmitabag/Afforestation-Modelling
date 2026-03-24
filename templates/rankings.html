@@ -1,242 +1,86 @@
-{% extends "base.html" %} {% block content %}
+{% extends "base.html" %}
+{% block content %}
 <section class="dashboard">
   <aside class="panel">
-    <h2>🏆 Global Rankings</h2>
+    <h2>Global Rankings</h2>
     <form method="GET" class="form">
       <label>
-        Years
-        <input
-          type="number"
-          min="1"
-          max="100"
-          name="years"
-          value="{{ years }}"
-          required
-        />
+        Simulation Years
+        <input type="number" min="1" max="100" name="years" value="{{ years }}" required />
       </label>
 
       <label>
-        Trees per species
-        <input
-          type="number"
-          min="1"
-          step="1"
-          name="trees"
-          value="{{ trees }}"
-          required
-        />
+        Trees per Species
+        <input type="number" min="1" step="1" name="trees" value="{{ trees }}" required />
       </label>
 
       <button type="submit" class="btn">Update Rankings</button>
-      <a href="{{ url_for('app_page') }}" class="btn mini">← Dashboard</a>
-      <a href="{{ url_for('map_view') }}" class="btn mini">🗺️ Map</a>
+      <div class="button-row">
+        <a href="{{ url_for('app_page') }}" class="btn mini">Dashboard</a>
+        <a href="{{ url_for('map_view') }}" class="btn mini">Smart Map</a>
+      </div>
     </form>
 
     {% if error %}
     <div class="error">{{ error }}</div>
-    {% endif %} {% if air_quality %}
+    {% endif %}
+
+    {% if air_quality %}
     <div class="panel-sec">
-      <h3>💨 Combined Impact</h3>
-      <p class="muted">
-        If all top 5 species are planted together ({{ trees }} trees each):
-      </p>
-      <ul style="font-size: 0.85em; margin-top: 8px">
-        <li><b>Total CO₂:</b> {{ total_co2_all }} tons</li>
-        <li>
-          <b>Air Quality Improvement:</b> ~{{ air_quality.percentage_improvement
-          }}%
-        </li>
-        <li>
-          <b>People Benefited:</b> ~{{ air_quality.people_benefited_estimate }}
-        </li>
-      </ul>
-      <p
-        class="muted"
-        style="margin-top: 8px; font-size: 0.8em; font-style: italic"
-      >
-        {{ air_quality.interpretation }}
-      </p>
+      <h3>Combined Impact</h3>
+      <p class="muted">If all top 5 species are planted together ({{ trees }} trees each):</p>
+      <div class="detail-row"><span class="label">Total CO₂</span><span class="value">{{ total_co2_all }} tons</span></div>
+      <div class="detail-row"><span class="label">Air Quality Improvement</span><span class="value">{{ air_quality.percentage_improvement }}%</span></div>
+      <div class="detail-row"><span class="label">People Benefited</span><span class="value">{{ air_quality.people_benefited_estimate }}</span></div>
+      <p class="muted">{{ air_quality.interpretation }}</p>
     </div>
     {% endif %}
 
     <div class="panel-sec">
-      <h3>ℹ️ About Rankings</h3>
-      <p class="muted" style="font-size: 0.85em">
-        These rankings are based on pure CO₂ sequestration potential over {{
-        years }} years. Factors considered:
-      </p>
-      <ul style="font-size: 0.8em; margin-top: 8px">
-        <li>Growth rate (DBH & height)</li>
-        <li>Wood density</li>
-        <li>Survival rate</li>
-        <li>Root-to-shoot ratio</li>
-      </ul>
-      <p class="muted" style="font-size: 0.8em; margin-top: 8px">
-        💡 For location-specific recommendations considering climate
-        suitability, use the Map feature.
-      </p>
+      <h3>About This Ranking</h3>
+      <p class="muted">The list is based on CO₂ sequestration potential, considering growth rate, wood density, survival, and root-to-shoot ratio.</p>
+      <p class="muted">Use Smart Map for climate-specific recommendations.</p>
     </div>
   </aside>
 
   <section class="main">
     <div class="card">
-      <h2>🌟 Top 5 CO₂ Sequestrators</h2>
-      <p class="muted">
-        The most effective tree species for carbon sequestration
-        (climate-independent ranking)
-      </p>
+      <h2>Top CO₂ Sequestrators</h2>
+      <p class="muted">Climate-independent global ranking of top performing species.</p>
 
       {% if top_species %}
-      <div style="margin-top: 20px">
+      <div class="rankings-list">
         {% for species in top_species %}
-        <div
-          style="background: {% if loop.index == 1 %}#ffd70020{% elif loop.index == 2 %}#c0c0c020{% elif loop.index == 3 %}#cd7f3220{% else %}#f8f9fa{% endif %}; 
-                        border-left: 4px solid {% if loop.index == 1 %}#ffd700{% elif loop.index == 2 %}#c0c0c0{% elif loop.index == 3 %}#cd7f32{% else %}#27ae60{% endif %}; 
-                        padding:15px; margin-bottom:15px; border-radius:4px;"
-        >
-          <div
-            style="
-              display: flex;
-              justify-content: space-between;
-              align-items: start;
-            "
-          >
-            <div style="flex: 1">
-              <h3 style="margin: 0; color: #2c3e50">
-                {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif
-                loop.index == 3 %}🥉{% else %}{{ loop.index }}.{% endif %} {{
-                species.common_name }}
-              </h3>
-              <p style="margin: 5px 0; color: #666; font-size: 0.9em">
-                <i>{{ species.species_scientific }}</i>
-              </p>
-              <p style="margin: 5px 0; color: #7f8c8d; font-size: 0.85em">
-                📍 Native: {{ species.region }}
-              </p>
+        <article class="ranking-item">
+          <div class="ranking-head">
+            <div>
+              <h3>#{{ loop.index }} {{ species.common_name }}</h3>
+              <p>{{ species.species_scientific }}</p>
+              <small>Native Region: {{ species.region }}</small>
             </div>
-            <div style="text-align: right">
-              <div style="font-size: 2em; font-weight: bold; color: #27ae60">
-                {{ species.co2_total_tons }}
-              </div>
-              <div style="font-size: 0.8em; color: #7f8c8d">tons CO₂</div>
+            <div class="ranking-metric">
+              <strong>{{ species.co2_total_tons }}</strong>
+              <span>tons CO₂</span>
             </div>
           </div>
 
-          <div
-            style="
-              margin-top: 12px;
-              display: grid;
-              grid-template-columns: 1fr 1fr 1fr;
-              gap: 10px;
-              font-size: 0.85em;
-            "
-          >
-            <div>
-              <strong>Wood Density:</strong><br />
-              {{ species.wood_density }} g/cm³
-            </div>
-            <div>
-              <strong>Max Height:</strong><br />
-              {{ species.max_height_m }} m
-            </div>
-            <div>
-              <strong>Trees:</strong><br />
-              {{ trees }} planted
-            </div>
+          <div class="ranking-grid">
+            <div><span>Wood Density</span><strong>{{ species.wood_density }} g/cm³</strong></div>
+            <div><span>Max Height</span><strong>{{ species.max_height_m }} m</strong></div>
+            <div><span>Trees</span><strong>{{ trees }} planted</strong></div>
           </div>
-
-          <div
-            style="
-              margin-top: 10px;
-              background: #fff;
-              padding: 8px;
-              border-radius: 3px;
-              font-size: 0.85em;
-            "
-          >
-            <strong>💡 Why it ranks #{{ loop.index }}:</strong>
-            {% if loop.index == 1 %} Exceptional combination of fast growth,
-            high wood density, and excellent survival rate. This species leads
-            in total biomass accumulation and CO₂ capture. {% elif
-            species.wood_density >= 0.8 %} Very high wood density ({{
-            species.wood_density }} g/cm³) translates to superior carbon storage
-            per unit volume. {% elif species.max_height_m|int >= 35 %}
-            Impressive maximum height ({{ species.max_height_m }}m) allows for
-            substantial above-ground biomass development. {% else %} Strong
-            overall performance in growth rate, biomass accumulation, and carbon
-            sequestration potential. {% endif %}
-          </div>
-        </div>
+        </article>
         {% endfor %}
       </div>
 
-      <div
-        style="
-          margin-top: 30px;
-          padding: 15px;
-          background: #e8f5e9;
-          border-radius: 4px;
-        "
-      >
-        <h3 style="color: #2c3e50; margin-top: 0">
-          🌍 Environmental Impact Summary
-        </h3>
-        <p style="font-size: 0.9em; line-height: 1.6">
-          Planting <strong>{{ trees }}</strong> trees of each of these top 5
-          species over <strong>{{ years }}</strong> years would:
-        </p>
-        <ul style="font-size: 0.9em; line-height: 1.8">
-          <li>
-            Sequester a total of
-            <strong>{{ total_co2_all }} tons of CO₂</strong>
-          </li>
-          <li>
-            Equivalent to removing approximately
-            <strong>{{ (total_co2_all / 4.6)|round|int }}</strong> cars from the
-            road for a year
-          </li>
-          <li>
-            Create oxygen for approximately
-            <strong>{{ (total_co2_all * 730)|round|int }}</strong> people
-            annually
-          </li>
-          <li>Improve local air quality by reducing CO₂ concentration</li>
-        </ul>
-        <p
-          style="
-            font-size: 0.85em;
-            color: #666;
-            margin-top: 10px;
-            font-style: italic;
-          "
-        >
-          Note: Actual sequestration rates vary based on local climate, soil
-          conditions, and management practices.
-        </p>
+      <div class="summary-card">
+        <h3>Environmental Impact Summary</h3>
+        <p>Planting {{ trees }} trees of each top species over {{ years }} years can sequester <strong>{{ total_co2_all }} tons CO₂</strong>.</p>
       </div>
-
       {% else %}
-      <p class="muted">
-        No ranking data available. Please check if species data is loaded
-        correctly.
-      </p>
+      <p class="muted">No ranking data available. Check whether species datasets loaded correctly.</p>
       {% endif %}
     </div>
   </section>
 </section>
-
-<style>
-  .dashboard {
-    display: grid;
-    grid-template-columns: 320px 1fr;
-    gap: 20px;
-    padding: 20px;
-  }
-
-  @media (max-width: 768px) {
-    .dashboard {
-      grid-template-columns: 1fr;
-    }
-  }
-</style>
 {% endblock %}
